@@ -1,0 +1,7 @@
+loading app /workspace/monitor_traffic.py
+loading app ryu.controller.ofp_handler
+creating context wsgi
+instantiating app /workspace/monitor_traffic.py of TrafficMonitor13
+TrafficMonitor13: intervalo=2.0s, CSV em /workspace/results/unlimited_i2/r1
+instantiating app ryu.controller.ofp_handler of OFPHandler
+(346) wsgi starting up on http://0.0.0.0:8080

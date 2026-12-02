@@ -1,0 +1,22 @@
+------------------------------------------------------------
+Server listening on TCP port 5001
+TCP window size:  128 KByte (default)
+------------------------------------------------------------
+[  4] local 10.0.0.3 port 5001 connected with 10.0.0.1 port 37508
+[ ID] Interval       Transfer     Bandwidth
+[  4]  0.0- 2.0 sec  4.29 MBytes  18.0 Mbits/sec
+[  4]  2.0- 4.0 sec  4.21 MBytes  17.7 Mbits/sec
+[  4]  4.0- 6.0 sec  4.14 MBytes  17.4 Mbits/sec
+[  4]  6.0- 8.0 sec  4.24 MBytes  17.8 Mbits/sec
+[  4]  8.0-10.0 sec  4.31 MBytes  18.1 Mbits/sec
+[  4] 10.0-12.0 sec  4.37 MBytes  18.3 Mbits/sec
+[  4] 12.0-14.0 sec  4.16 MBytes  17.4 Mbits/sec
+[  4] 14.0-16.0 sec  3.25 MBytes  13.6 Mbits/sec
+[  4] 16.0-18.0 sec  2.08 MBytes  8.73 Mbits/sec
+[  4] 18.0-20.0 sec  2.12 MBytes  8.90 Mbits/sec
+[  4] 20.0-22.0 sec  2.08 MBytes  8.73 Mbits/sec
+[  4] 22.0-24.0 sec  2.08 MBytes  8.73 Mbits/sec
+[  4] 24.0-26.0 sec  2.12 MBytes  8.90 Mbits/sec
+[  4] 26.0-28.0 sec  2.08 MBytes  8.73 Mbits/sec
+[  4] 28.0-30.0 sec  2.08 MBytes  8.73 Mbits/sec
+[  4]  0.0-31.1 sec  48.8 MBytes  13.1 Mbits/sec

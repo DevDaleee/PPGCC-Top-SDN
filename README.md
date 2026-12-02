@@ -8,7 +8,7 @@ Implementação e validação experimental de um **monitor de tráfego** no cont
 *Traffic Monitor* do livro oficial do Ryu, executado sobre o **Mininet** com
 **Open vSwitch** em **OpenFlow 1.3**.
 
-> 📄 Artigo (SBC): `docs/artigo.pdf` · 🎬 Vídeo: _link do YouTube_
+> 📄 Artigo (SBC): [`docs/artigo/artigo.pdf`](docs/artigo/artigo.pdf) · 🖥️ Slides: [`docs/slides/slides.pptx`](docs/slides/slides.pptx) · 🎬 Vídeo: [youtu.be/xNg-JboWi3M](https://youtu.be/xNg-JboWi3M)
 
 ---
 
@@ -48,7 +48,8 @@ scripts/run_all.sh         roda todos os cenários do artigo e gera os gráficos
 scripts/plot_results.py    gráficos (PNG/PDF) e tabela de validação
 results/<cenário>/         dados brutos de cada execução
 results/figures/           figuras e summary.md usados no artigo
-docs/                      artigo (LaTeX SBC) e slides
+docs/artigo/               artigo (LaTeX, modelo SBC) e PDF compilado
+docs/slides/               slides da apresentação (.pptx) e roteiro do vídeo
 ```
 
 ## Pré-requisitos
@@ -152,7 +153,8 @@ Cada execução dura ≈ 100 s (lote completo ≈ 70 min) e segue o cronograma:
 Cenários: `unlimited_i2` (topologia do enunciado, polling 2 s), `bw20_i{1,2,5,10}`
 (enlaces de 20 Mbit/s, polling de 1, 2, 5 e 10 s), 5 repetições cada, e
 `tree_d{1,2,3}` (árvore fanout 3 com 1, 4 e 13 switches), 3 repetições cada.
-Resultados brutos em `results/<cenário>/r<N>/`. Use `REPS=1 TREE_REPS=1` para um teste rápido. Os gráficos vão para
+Resultados brutos em `results/<cenário>/r<N>/`. Os logs brutos de `tree_d3` (~116 MB) não estão no repositório;
+seus agregados estão em `results/figures/scaling.{md,csv}` e são regenerados ao rodar `run_all.sh`. Use `REPS=1 TREE_REPS=1` para um teste rápido. Os gráficos vão para
 `results/figures/` e a tabela de validação para `results/figures/summary.md`.
 
 Um cenário isolado:

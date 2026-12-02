@@ -1,0 +1,13 @@
+### s1
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=91.099s, table=0, n_packets=85, n_bytes=8330, idle_timeout=30, priority=10,icmp,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:02,nw_src=10.0.0.1,nw_dst=10.0.0.2 actions=output:2
+ cookie=0x0, duration=91.098s, table=0, n_packets=85, n_bytes=8330, idle_timeout=30, priority=10,icmp,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:01,nw_src=10.0.0.2,nw_dst=10.0.0.1 actions=output:1
+ cookie=0x0, duration=60.060s, table=0, n_packets=26749, n_bytes=40444488, idle_timeout=30, priority=10,udp,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:02,nw_src=10.0.0.3,nw_dst=10.0.0.2,tp_src=41428,tp_dst=5001 actions=output:2
+ cookie=0x0, duration=30.041s, table=0, n_packets=0, n_bytes=0, idle_timeout=30, priority=10,udp,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:03,nw_src=10.0.0.2,nw_dst=10.0.0.3,tp_src=5001,tp_dst=41428 actions=output:3
+ cookie=0x0, duration=91.101s, table=0, n_packets=3, n_bytes=126, priority=1,arp,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=91.092s, table=0, n_packets=1, n_bytes=42, priority=1,arp,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:01 actions=output:1
+ cookie=0x0, duration=91.083s, table=0, n_packets=3, n_bytes=126, priority=1,arp,in_port=3,dl_src=00:00:00:00:00:03,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=86.093s, table=0, n_packets=2, n_bytes=84, priority=1,arp,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:02 actions=output:2
+ cookie=0x0, duration=85.580s, table=0, n_packets=2, n_bytes=84, priority=1,arp,in_port=2,dl_src=00:00:00:00:00:02,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=85.580s, table=0, n_packets=0, n_bytes=0, priority=1,arp,in_port=1,dl_src=00:00:00:00:00:01,dl_dst=00:00:00:00:00:03 actions=output:3
+ cookie=0x0, duration=93.437s, table=0, n_packets=44, n_bytes=6144, priority=0 actions=CONTROLLER:65535
