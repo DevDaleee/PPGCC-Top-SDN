@@ -1,0 +1,120 @@
+{
+  "scenario": "bw20_i1",
+  "rep": 1,
+  "t": 35.91,
+  "links": [
+    {
+      "link": "s1-eth1",
+      "capacity_mbps": 20.0,
+      "load_mbps": 8.962,
+      "utilization": 0.4481,
+      "residual_mbps": 11.038,
+      "idle": false,
+      "power_w": 1.448,
+      "features": {
+        "lags": [
+          8.776,
+          8.605,
+          8.962
+        ],
+        "ewma": 8.995,
+        "delta": 0.357
+      }
+    },
+    {
+      "link": "s1-eth2",
+      "capacity_mbps": 20.0,
+      "load_mbps": 19.706,
+      "utilization": 0.9853,
+      "residual_mbps": 0.294,
+      "idle": false,
+      "power_w": 1.985,
+      "features": {
+        "lags": [
+          19.568,
+          19.433,
+          19.706
+        ],
+        "ewma": 19.572,
+        "delta": 0.273
+      }
+    },
+    {
+      "link": "s1-eth3",
+      "capacity_mbps": 20.0,
+      "load_mbps": 10.779,
+      "utilization": 0.5389,
+      "residual_mbps": 9.221,
+      "idle": false,
+      "power_w": 1.539,
+      "features": {
+        "lags": [
+          10.791,
+          10.78,
+          10.779
+        ],
+        "ewma": 10.591,
+        "delta": -0.001
+      }
+    }
+  ],
+  "flow_demands": [
+    {
+      "src": "10.0.0.1",
+      "dst": "10.0.0.2",
+      "proto": "TCP",
+      "demand_mbps": 8.797
+    },
+    {
+      "src": "10.0.0.2",
+      "dst": "10.0.0.1",
+      "proto": "TCP",
+      "demand_mbps": 0.038
+    },
+    {
+      "src": "10.0.0.3",
+      "dst": "10.0.0.2",
+      "proto": "UDP",
+      "demand_mbps": 10.797
+    }
+  ],
+  "predictor_mae_mbps": {
+    "naive": 0.421,
+    "ewma": 0.836,
+    "ar3": 1.086
+  },
+  "ar_coefficients": [
+    0.9333,
+    1.1023,
+    -0.179,
+    0.0307
+  ],
+  "reopt_trigger_threshold": 0.8,
+  "reopt_events": [
+    [
+      15.9,
+      "Δu=+0.74"
+    ],
+    [
+      16.9,
+      "limiar ↑"
+    ],
+    [
+      45.9,
+      "limiar ↓"
+    ],
+    [
+      60.9,
+      "Δu=-0.49"
+    ]
+  ],
+  "reopt_event_count": 4,
+  "detect_delay_s": 0.9,
+  "reopt_periodic_count": 93,
+  "first_saturation_t": 16.9,
+  "energy_relative": {
+    "mean_power_all_on": 3.777,
+    "mean_power_sleep_idle": 1.938,
+    "saving_pct": 48.69
+  }
+}

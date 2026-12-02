@@ -1,0 +1,299 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../../results/figures/}}
+\sloppy
+
+\title{Telemetria Programável com Ryu como Fonte de Observabilidade para Alocação Energeticamente Eficiente de VNFs em 5G}
+
+\author{Marcos Dalessandro Cavalcante Lima\inst{1}}
+
+\address{Programa de Pós-Graduação em Ciência da Computação (PPGCC)\\
+  Universidade Federal do Piauí (UFPI) -- Campus Senador Helvídio Nunes de Barros\\
+  Picos -- PI -- Brasil
+  \email{marcosdalessandroclima@ufpi.edu.br}
+  \\[4pt]\normalsize
+  \textbf{Repositório:} \url{https://github.com/USUARIO/ryu-traffic-monitor}\\
+  \textbf{Vídeo:} \url{https://youtu.be/XXXXXXXXXXX}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper implements a Traffic Monitor for Ryu (OpenFlow~1.3) that polls
+flow and port statistics and exports throughput as CSV and REST/JSON. In
+Mininet, it deviated at most 0.23\% on average from iperf (5 runs, 95\% CI
+including zero), exposed TCP/UDP contention and showed polling cost growing
+211$\times$ from 1 to 13 switches. The telemetry is then linked to a master's
+research on GA+ML VNF placement in 5G as fitness constraints, predictor
+features and event-driven re-optimization triggers.
+\end{abstract}
+
+\begin{resumo}
+Este artigo implementa um Traffic Monitor para o Ryu (OpenFlow~1.3) que
+consulta estatísticas de fluxos e portas e exporta a vazão em CSV e
+REST/JSON. No Mininet, divergiu no máximo 0,23\% em média do iperf
+(5 repetições, IC95\% contendo zero), evidenciou a disputa TCP/UDP e mostrou
+o custo de consulta crescendo 211$\times$ de 1 para 13 switches. A telemetria
+é então ligada a uma pesquisa de mestrado sobre GA+ML para alocação de VNFs
+em 5G, como restrições da aptidão, \textit{features} de preditores e
+gatilhos de re-otimização por evento.
+\end{resumo}
+
+\section{Introdução}
+
+Em SDN, um controlador logicamente centralizado programa os switches e
+observa o seu estado~\cite{mckeown2008openflow,kreutz2015sdn}: o OpenFlow
+mantém contadores por regra e por porta, consultáveis por mensagens
+\textit{multipart}~\cite{onf2012of13}. Isso faz do controlador uma plataforma
+de telemetria programável, alternativa ao SNMP~\cite{rfc1157} e ao
+NetFlow/sFlow~\cite{rfc3954,rfc3176}.
+
+Este trabalho tem dois objetivos. O primeiro é implementar e validar o
+\textit{Traffic Monitor} do livro do Ryu~\cite{ryubook}, estendido com regras
+por 5-tupla, exportação estruturada e medição do próprio custo. O segundo
+(Trilha~A) é mapear como essa telemetria alimenta a pesquisa de mestrado do
+autor, que integra Algoritmos Genéticos (GA)~\cite{holland1992} e
+aprendizado de máquina (ML) para o mapeamento de funções de rede virtualizadas
+(VNF) em cadeias de serviço (SFC) com eficiência energética e garantia de
+QoS em 5G~\cite{lima2025,herrera2016nfv}.
+
+\section{Metodologia e Setup Experimental}
+
+\textbf{Controlador.} A aplicação \texttt{monitor\_traffic.py} herda de
+\texttt{SimpleSwitch13} (switch de aprendizagem L2). Para pacotes IPv4, a
+regra instalada casa a 5-tupla (IPs, protocolo e portas TCP/UDP, prioridade
+10, \textit{idle timeout} de 30~s); o encaminhamento continua sendo decidido
+pela tabela MAC, mas cada conversa passa a ter contadores próprios. Uma
+\textit{green thread} criada com \texttt{hub.spawn(self.\_monitor)} envia,
+a cada $T$ segundos, \texttt{OFPFlowStatsRequest} e
+\texttt{OFPPortStatsRequest} a todos os \textit{datapaths} registrados. As
+respostas são decodificadas (DPID, portas, endereços, contadores de pacotes,
+bytes e erros) e a vazão é calculada como
+\begin{equation}
+  R_k = \frac{8\,(B_k - B_{k-1})}{d_k - d_{k-1}} \quad \textrm{[bit/s]},
+\end{equation}
+em que $B_k$ é o contador acumulado de bytes e $d_k$ é a duração reportada
+pelo próprio switch (\texttt{duration\_sec} + \texttt{duration\_nsec}), o que
+remove do denominador o atraso do canal de controle. Os resultados vão
+para o terminal, para CSV e para \texttt{/monitor/\{ports,flows,summary\}}
+(JSON); de cada consulta registram-se bytes trocados e RTT.
+
+\textbf{Ambiente e cenários.} Ryu~4.30 (Python~3.8), Mininet~2.2.2 e Open
+vSwitch~2.13 executaram em um contêiner Docker privilegiado (Ubuntu~20.04)
+sobre um Apple M-series, com a topologia \texttt{single,3} do enunciado em
+OpenFlow~1.3. Um script fixa o cronograma: \texttt{h1 ping h2} (1~pkt/s) de
+5 a 89~s; \texttt{iperf} TCP de h1 para h2 de 15 a 45~s; \texttt{iperf} UDP
+a 10~Mbit/s de h3 para h2 de 30 a 60~s. Assim, entre 30 e 45~s os dois fluxos
+disputam o enlace s1--h2. Foram executados o cenário com enlaces sem limite
+($T=2$~s) e quatro cenários com enlaces de 20~Mbit/s (TCLink/HTB) e
+$T \in \{1, 2, 5, 10\}$~s. Para escalabilidade, usou-se \texttt{tree} com
+\textit{fanout} 3 e profundidade 1--3 (1, 4 e 13 switches; 3, 9 e 27 hosts),
+com o mesmo cronograma entre o primeiro e o último host. Cada cenário foi
+repetido 5 vezes (árvores: 3), em ordem intercalada, e os resultados são
+média $\pm$ IC95\% (t de Student). O Ryu é comparado ao \texttt{iperf} no receptor
+(relatórios de 2~s).
+
+\section{Resultados da Telemetria}
+
+A Tabela~\ref{tab:valid} resume as métricas. Na janela só-TCP, o erro médio
+em relação ao iperf ficou entre 0,07\% e 0,23\%, com IC95\% contendo zero em
+todos os cenários, inclusive a $\approx$100~Gbit/s sem limite (limitado só
+pela CPU do \textit{veth}). Três verificações independentes corroboram o
+cálculo: (i)~o Ryu conta cabeçalhos e o iperf só carga útil, logo o UDP
+(1\,470~B $+$ 42~B de cabeçalhos) deve aparecer $\approx$2,9\% acima, e
+aparece 2,8\% (10,79 contra 10,5~Mbit/s); (ii)~há conservação de fluxo:
+TCP~$+$~UDP na entrada (8,81~$+$~10,79) igualam a saída para h2 (19,60~Mbit/s);
+(iii)~o custo de controle $\times\,T$ é constante ($\approx$2,1~KB por rodada),
+como esperado para um custo $\propto 1/T$.
+
+\begin{table}[ht]
+\centering
+\caption{Validação (janela só-TCP, 17--29~s), disputa (33--45~s), custo de
+controle e re-otimizações (evento/periódico). Média $\pm$ IC95\%, $n$=5.}
+\label{tab:valid}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Cenário & Ryu & iperf & Erro & TCP & UDP & Controle & Re-otim. \\
+ & \multicolumn{2}{c}{(Mbit/s)} & (\%) & \multicolumn{2}{c}{disputa (Mbit/s)} & (B/s) & evento/per. \\
+\midrule
+sem lim., $T$=2 & $103\,560 \pm 4\,503$ & $103\,447 \pm 4\,875$ & $0,12 \pm 0,52$ & $102\,121$ & 10,79 & $1\,041 \pm 4$ & -- \\
+20M, $T$=1  & $17,58 \pm 0,25$ & $17,54 \pm 0,22$ & $0,22 \pm 0,32$ & $8,81 \pm 0,01$ & $10,79 \pm 0,00$ & $2\,051 \pm 2$ & 4 / 93 \\
+20M, $T$=2  & $17,53 \pm 0,25$ & $17,50 \pm 0,27$ & $0,16 \pm 0,71$ & $8,81 \pm 0,01$ & $10,79 \pm 0,00$ & $1\,040 \pm 2$ & 4 / 46 \\
+20M, $T$=5  & $17,56 \pm 0,28$ & $17,55 \pm 0,11$ & $0,07 \pm 1,00$ & $8,93 \pm 0,35$ & $10,62 \pm 0,47$ & $443 \pm 2$ & 3 / 17 \\
+20M, $T$=10 & $17,47 \pm 0,18$ & $17,43 \pm 0,22$ & $0,23 \pm 0,32$ & $12,56 \pm 0,07$ & $6,27 \pm 0,04$ & $239 \pm 2$ & 3 / 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Figura~\ref{fig:ports} mostra a dinâmica no enlace de 20~Mbit/s. O TCP
+sozinho atinge $\approx$17,5~Mbit/s. Quando o UDP entra, a porta de saída para
+h2 satura em 19,60~Mbit/s; o TCP, por causa do controle de
+congestionamento, recua para 8,81~Mbit/s, e o UDP mantém 10,8~Mbit/s sem
+perdas. A Figura~\ref{fig:flows} mostra a mesma dinâmica por fluxo
+(\texttt{OFPFlowStats}) em vazão e pacotes/s, granularidade que não existe
+nos contadores por porta. O UDP registra $\approx$893~pkt/s (datagramas de
+1\,470~B). O TCP registra só $\approx$62~pkt/s, pois nos
+\textit{veth} a segmentação é adiada (GSO/TSO) e o OVS conta super-pacotes de
+$\approx$35~KB: em ambiente emulado, \texttt{packet\_count} não equivale a
+quadros no fio, ao contrário de \texttt{byte\_count}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.64\textwidth]{fig1_port_throughput_bw20_i2.pdf}
+\caption{Vazão por porta medida pelo Ryu ($T$=2~s) e relatórios do iperf no receptor.}
+\label{fig:ports}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.68\textwidth]{fig2_flow_throughput_bw20_i2.pdf}
+\caption{Vazão e taxa de pacotes por fluxo (5-tupla), enlaces de 20~Mbit/s.}
+\label{fig:flows}
+\end{figure}
+
+\textbf{Efeito do intervalo de consulta.} Com $T$=10~s, cada amostra mistura
+fases distintas: na janela de disputa o UDP aparece com 6,27~Mbit/s em vez de
+10,79. O atraso para detectar a saturação foi de $0,9 \pm 0,1$, $0,9 \pm 0,1$,
+$5,9 \pm 0,1$ e $10,8 \pm 0,1$~s para $T$=1, 2, 5 e 10~s, enquanto o custo de
+controle caiu de 2\,051 para 239~B/s (Figura~\ref{fig:bridge}, à esquerda).
+
+\section{Trilha A: Telemetria SDN na Alocação de VNFs com GA+ML}
+
+\textbf{Problema.} A dissertação trata o mapeamento de VNFs em SFCs
+(NP-difícil~\cite{herrera2016nfv}) com um GA~\cite{lima2025} guiado por
+modelos supervisionados que preveem demanda de banda, CPU e latência na
+inicialização da população, na aptidão e nos operadores genéticos. Os objetivos
+são maior aceitação de requisições, menor energia e tempo de execução, e QoS.
+
+\textbf{Interface com a telemetria.} A Figura~\ref{fig:arch} mostra a
+integração, implementada em \texttt{telemetry\_bridge.py}, que consome a API REST e
+produz quatro artefatos:
+(i)~\emph{estado do substrato}: para cada enlace, utilização
+$u = \max(R_{rx},R_{tx})/C$ e capacidade residual $C-R$, que viram restrições
+de banda na aptidão (cromossomos que excedem o residual são penalizados);
+(ii)~\emph{demanda por fluxo}: a vazão por 5-tupla é a demanda observada de
+cada SFC (na disputa: TCP 8,8 e UDP 10,8~Mbit/s);
+(iii)~\emph{features}: defasagens, EWMA e $\Delta u$ por enlace, entrada dos
+preditores;
+(iv)~\emph{energia}: o termo energético da aptidão usa o modelo linear
+$P(u)=P_{idle}+(P_{max}-P_{idle})\,u$~\cite{mahadevan2009power} e marca
+enlaces ociosos ($u<1\%$ por 3 amostras) como candidatos a desligamento,
+como no ElasticTree~\cite{heller2010elastictree}.
+
+\begin{figure}[ht]
+\centering
+\resizebox{.95\textwidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 7mm, font=\sffamily\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (sw) {Switches OVS\\(contadores OF 1.3)};
+  \node[box, right=of sw] (mon) {Ryu: Traffic Monitor\\\texttt{hub.spawn} a cada $T$ s\\$\Delta$bytes$/\Delta t$};
+  \node[box, right=of mon] (br) {telemetry\_bridge\\estado $\cdot$ features\\energia $\cdot$ eventos};
+  \node[box, above right=2mm and 7mm of br] (ml) {Preditor ML\\demanda $\hat{R}_{t+1}$};
+  \node[box, below right=2mm and 7mm of br] (ga) {GA (placement\\VNF/SFC)};
+  \node[box, below=9mm of mon] (fm) {FlowMods / caminhos\\(reconfiguração)};
+  \draw[arr] (sw) -- node[above, font=\scriptsize]{Stats} node[below, font=\scriptsize]{Reply} (mon);
+  \draw[arr] (mon) -- node[above, font=\scriptsize]{REST} node[below, font=\scriptsize]{JSON} (br);
+  \draw[arr] (br) |- node[pos=.75, above, font=\scriptsize]{features} (ml);
+  \draw[arr] (br) |- node[pos=.75, below, font=\scriptsize]{residual, $P(u)$, gatilho} (ga);
+  \draw[arr] (ml) -- node[right, font=\scriptsize]{inicialização/aptidão} (ga);
+  \draw[arr] (ga) |- (fm);
+  \draw[arr] (fm) -| (sw);
+  \begin{scope}[on background layer]
+    \node[draw=gray, dashed, fit=(sw), inner sep=6pt, label={[font=\scriptsize]above:Southbound}] {};
+    \node[draw=gray, dashed, fit=(mon), inner sep=6pt, label={[font=\scriptsize]above:Plano de controle}] {};
+    \node[draw=gray, dashed, fit=(br)(ml)(ga), inner sep=6pt, label={[font=\scriptsize]above:Northbound / aplicação}] {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Arquitetura: telemetria OpenFlow alimentando o otimizador GA+ML da dissertação.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Gatilhos e previsão.} Em vez de reexecutar o GA a cada consulta, a
+ponte dispara uma re-otimização apenas quando a utilização cruza o limiar de
+0,8 ou varia mais de 0,25 entre amostras. Nos cenários de 20~Mbit/s, isso
+reduziu as execuções do GA de 93, 46, 17 e 8 (periódico, $T$=1, 2, 5,
+10~s) para 3--4 eventos em todas as repetições (Tabela~\ref{tab:valid}), um
+ganho direto para o objetivo de tempo de execução da dissertação. A previsão
+um passo à frente da carga, com o AR(3) treinado na primeira metade do traço,
+não superou o preditor ingênuo (MAE $1,08 \pm 0,03$ contra
+$0,43 \pm 0,01$~Mbit/s com $T$=1~s;
+Figura~\ref{fig:bridge}, à direita). Transições em degrau não são previsíveis pelo
+próprio histórico: a camada de ML precisa de séries com padrão temporal
+(diário, por \textit{slice}) e de \textit{features} exógenas, mantendo-se o
+preditor ingênuo como fallback.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.33\textwidth]{fig7_tradeoff.pdf}\hfill
+\includegraphics[width=.53\textwidth]{fig5_bridge_bw20_i1.pdf}
+\caption{Esquerda: atraso de detecção $\times$ custo de controle por intervalo
+de consulta ($n$=5). Direita: utilização, previsões e eventos de
+re-otimização ($T$=1~s).}
+\label{fig:bridge}
+\end{figure}
+
+\section{Discussão Comparativa: SDN vs. Monitoramento Tradicional}
+
+\textbf{Vantagens.} (1)~\emph{Granularidade programável}: o controlador define
+o que medir instalando regras por 5-tupla. No SNMP, a MIB de interfaces só
+oferece contadores por porta~\cite{rfc1157}, e o NetFlow exporta registros
+após o fim do fluxo ou por \textit{timeout}~\cite{rfc3954}.
+(2)~\emph{Visão centralizada}: portas e fluxos chegam a um único ponto,
+já correlacionados à topologia, sem sondas proprietárias. (3)~\emph{Laço fechado}: o canal que mede também reconfigura
+(\texttt{FlowMod}; Figura~\ref{fig:arch}). (4)~\emph{Precisão}: as contagens são exatas, não
+amostradas como no sFlow~\cite{rfc3176}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.62\textwidth]{fig6_scaling.pdf}
+\caption{Custo do monitoramento ($T$=2~s) em árvores com 1, 4 e 13 switches
+(média $\pm$ IC95\%, $n$=3).}
+\label{fig:scaling}
+\end{figure}
+
+\textbf{Desafios.} (1)~\emph{Sobrecarga no canal de controle}: o custo é
+proporcional a switches $\times$ regras$/T$. Na árvore
+(Figura~\ref{fig:scaling}), passar de 1 para 13 switches elevou o tráfego de
+consulta de 1,0 para 219~kB/s (211$\times$), pois o número de regras por
+switch também cresce (12 para $\approx$252, incluindo as regras ICMP do
+\textit{pingAll} inicial) e cada \texttt{FlowStatsReply} chega a 30~KB, como
+já observado pelo OpenNetMon e pelo
+PayLess~\cite{vanadrichem2014opennetmon,chowdhury2014payless}.
+(2)~\emph{Atraso de amostragem}: o atraso de detecção cresce com $T$
+(Figura~\ref{fig:bridge}) e, em escala, soma-se ao RTT das consultas, cujo
+p95 subiu de 4 para 570~ms, ou seja, $\approx$29\% de $T$=2~s.
+(3)~\emph{CPU do controlador}: o Ryu é \textit{single-threaded} (eventlet), e
+seu uso de CPU subiu de 0,4\% para $15,6 \pm 2,4$\%, que concorre com o
+processamento de \textit{packet-ins}. (4)~\emph{Regras por 5-tupla}
+aumentam a ocupação da TCAM. \textit{Polling} adaptativo e INT/P4~\cite{kim2015int} atenuam esses limites.
+
+\section{Conclusão}
+
+O Traffic Monitor implementado mediu a vazão com erro médio de no máximo
+0,23\% (IC95\% contendo zero) em relação ao iperf e refletiu a saturação e a
+disputa TCP/UDP em tempo real, com exportação em CSV e JSON. Para a dissertação, a telemetria fornece capacidade residual,
+demandas por fluxo, termo energético e gatilhos por evento, que reduziram as
+execuções do GA em uma ordem de grandeza. Como o custo de consulta cresce mais
+que linearmente com a rede, as topologias de 20--200 nós da dissertação
+exigirão \textit{polling} adaptativo; preditores com traços realistas ficam
+como trabalho futuro.
+
+\bibliographystyle{sbc}
+\bibliography{refs}
+
+\end{document}

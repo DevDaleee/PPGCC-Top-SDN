@@ -1,0 +1,10 @@
+docs/artigo/*.aux
+docs/artigo/*.log
+docs/artigo/*.bbl
+docs/artigo/*.blg
+docs/artigo/*.fls
+docs/artigo/*.fdb_latexmk
+docs/artigo/*.out
+__pycache__/
+*.pyc
+.DS_Store

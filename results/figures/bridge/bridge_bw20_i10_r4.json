@@ -1,0 +1,116 @@
+{
+  "scenario": "bw20_i10",
+  "rep": 4,
+  "t": 45.87,
+  "links": [
+    {
+      "link": "s1-eth1",
+      "capacity_mbps": 20.0,
+      "load_mbps": 8.78,
+      "utilization": 0.439,
+      "residual_mbps": 11.22,
+      "idle": false,
+      "power_w": 1.439,
+      "features": {
+        "lags": [
+          17.464,
+          12.522,
+          8.78
+        ],
+        "ewma": 9.887,
+        "delta": -3.743
+      }
+    },
+    {
+      "link": "s1-eth2",
+      "capacity_mbps": 20.0,
+      "load_mbps": 19.6,
+      "utilization": 0.98,
+      "residual_mbps": 0.4,
+      "idle": false,
+      "power_w": 1.98,
+      "features": {
+        "lags": [
+          17.464,
+          18.713,
+          19.6
+        ],
+        "ewma": 16.845,
+        "delta": 0.886
+      }
+    },
+    {
+      "link": "s1-eth3",
+      "capacity_mbps": 20.0,
+      "load_mbps": 10.786,
+      "utilization": 0.5393,
+      "residual_mbps": 9.214,
+      "idle": false,
+      "power_w": 1.539,
+      "features": {
+        "lags": [
+          0.0,
+          6.301,
+          10.786
+        ],
+        "ewma": 6.968,
+        "delta": 4.485
+      }
+    }
+  ],
+  "flow_demands": [
+    {
+      "src": "10.0.0.1",
+      "dst": "10.0.0.2",
+      "proto": "TCP",
+      "demand_mbps": 7.255
+    },
+    {
+      "src": "10.0.0.2",
+      "dst": "10.0.0.1",
+      "proto": "TCP",
+      "demand_mbps": 0.016
+    },
+    {
+      "src": "10.0.0.3",
+      "dst": "10.0.0.2",
+      "proto": "UDP",
+      "demand_mbps": 10.609
+    }
+  ],
+  "predictor_mae_mbps": {
+    "naive": 4.9,
+    "ewma": 7.277,
+    "ar3": 8.764
+  },
+  "ar_coefficients": [
+    0.0298,
+    0.5571,
+    0.5199,
+    0.0438
+  ],
+  "reopt_trigger_threshold": 0.8,
+  "reopt_events": [
+    [
+      25.9,
+      "limiar ↑"
+    ],
+    [
+      55.9,
+      "limiar ↓"
+    ],
+    [
+      65.9,
+      "Δu=-0.32"
+    ]
+  ],
+  "reopt_event_count": 3,
+  "detect_delay_s": 10.9,
+  "reopt_periodic_count": 8,
+  "first_saturation_t": 25.9,
+  "energy_relative": {
+    "mean_power_all_on": 3.907,
+    "mean_power_sleep_idle": 2.657,
+    "saving_pct": 31.99
+  }
+}

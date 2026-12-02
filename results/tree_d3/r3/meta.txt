@@ -1,0 +1,15 @@
+name=tree_d3
+rep=3
+topo=tree
+depth=3
+fanout=3
+n_switches=13
+n_hosts=27
+bw_mbps=20.0
+interval_s=2.0
+t0=1796128062.657
+cli=h1
+srv=h27
+udp=h14
+ryu_cpu_s=13.520
+ryu_wall_s=90.066

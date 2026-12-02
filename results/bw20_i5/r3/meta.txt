@@ -1,0 +1,15 @@
+name=bw20_i5
+rep=3
+topo=single
+depth=
+fanout=
+n_switches=1
+n_hosts=3
+bw_mbps=20.0
+interval_s=5.0
+t0=1796126104.098
+cli=h1
+srv=h2
+udp=h3
+ryu_cpu_s=0.170
+ryu_wall_s=90.065
