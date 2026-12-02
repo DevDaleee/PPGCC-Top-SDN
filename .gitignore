@@ -8,3 +8,4 @@ docs/artigo/*.out
 __pycache__/
 *.pyc
 .DS_Store
+results/*

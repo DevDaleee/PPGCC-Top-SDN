@@ -1,6 +1,0 @@
-ts,t,host,event,command
-1796125338.985,0,-,inicio,
-1796125343.993,5,h1,ping h1->h2,ping -i 1 -c 84 10.0.0.2
-1796125354.000,15,h1,iperf TCP h1->h2 30s,iperf -c 10.0.0.2 -t 30 -i 2
-1796125369.000,30,h3,iperf UDP h3->h2 10M,iperf -c 10.0.0.2 -u -b 10M -t 30 -i 2
-1796125429.045,90,-,fim,
